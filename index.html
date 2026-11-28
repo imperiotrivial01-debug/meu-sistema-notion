@@ -54,7 +54,7 @@
     .sub-tab { background: white; color: #3a3a3c; border: 1px solid #d1d1d6; padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .sub-tab.active { background: #1c1c1e; color: white; border-color: #1c1c1e; }
 
-    /* Resumo Executivo (com IVA 23% separado) */
+    /* Resumo Executivo */
     .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .summary-card { background: white; padding: 14px 16px; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
     .summary-card span { font-size: 11px; font-weight: 700; color: #8e8e93; text-transform: uppercase; letter-spacing: 0.3px; display: block; margin-bottom: 4px; }
@@ -80,7 +80,7 @@
     .filters-bar input, .filters-bar select { padding: 9px 12px; border: 1px solid #d1d1d6; border-radius: 10px; font-size: 13px; background: white; color: #1c1c1e; }
     .filters-bar input { flex: 1; min-width: 180px; }
 
-    /* Gaveta Recolhível de Pagos / Recebidos */
+    /* Gaveta Recolhível */
     .settled-drawer-btn { width: 100%; background: white; border: 1px solid #d1d1d6; color: #1c1c1e; padding: 13px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-top: 16px; margin-bottom: 12px; }
 
     /* Cartões */
@@ -121,7 +121,7 @@
     .section-label { font-size: 13px; font-weight: 700; color: #6e6e73; text-transform: uppercase; letter-spacing: 0.4px; margin: 14px 0 10px 0; }
     .erro { color: #d93025; background: #fce8e6; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; text-align: left; }
 
-    /* Modais */
+    /* Modais e Formulários */
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-bg.open { display: flex; }
     .modal { background: white; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; border-radius: 18px; padding: 22px; box-shadow: 0 12px 35px rgba(0,0,0,0.22); }
@@ -129,7 +129,7 @@
     .modal-sub { font-size: 13px; color: #6e6e73; margin-bottom: 18px; display: block; }
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: #3a3a3c; margin-bottom: 5px; }
-    .field input, .field select { width: 100%; padding: 10px 12px; border: 1px solid #d1d1d6; border-radius: 10px; font-size: 15px; font-family: inherit; background: #fafafa; }
+    .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d1d6; border-radius: 10px; font-size: 15px; font-family: inherit; background: #fafafa; }
     .select-row { display: flex; gap: 6px; }
     .select-row select { flex: 1; }
     .btn-add-cat { background: #eef6ff; color: #0071e3; border: 1px solid #cce3ff; border-radius: 10px; padding: 0 12px; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
@@ -189,6 +189,7 @@
       <button class="tab" id="tab-folha" onclick="mudarAba('folha', this)">Folha Salarial</button>
       <button class="tab" id="tab-orcamentos" onclick="mudarAba('orcamentos', this)">Orçamentos</button>
       <button class="tab" id="tab-saude" onclick="mudarAba('saude', this)">Saúde Financeira</button>
+      <button class="tab" id="tab-vagas" onclick="mudarAba('vagas', this)">Vagas (Site)</button>
     </div>
 
     <!-- Fila de Faturas / FT do E-mail -->
@@ -229,7 +230,7 @@
       <button class="sub-tab" onclick="mudarPeriodoSaude('todos', this)">🌐 Acumulado Geral</button>
     </div>
 
-    <!-- Resumo Executivo (com IVA 23% incluído nas Entradas) -->
+    <!-- Resumo Executivo -->
     <div id="resumoExecutivo" class="summary-grid" style="display:none;">
       <div class="summary-card"><span id="lblSum1">Entradas Realizadas</span><strong id="sumIn" class="val-in">0,00 €</strong><small id="subSum1"></small></div>
       <div class="summary-card"><span id="lblSumIva">IVA Recebido (23%)</span><strong id="sumIva" class="val-iva">0,00 €</strong><small id="subSumIva">Extraído das entradas (÷ 1,23)</small></div>
@@ -322,10 +323,10 @@
       movimentos: { btn: "+ Novo Movimento", titulo: "Novo Movimento Financeiro", sub: "Registar entrada, despesa ou conta a pagar/receber" },
       folha: { btn: "+ Novo Salário", titulo: "Registo de Folha Salarial", sub: "Inserir salário base, bonificações, descontos e encargos" },
       orcamentos: { btn: "+ Novo Orçamento", titulo: "Novo Orçamento Mensal", sub: "Definir previsão e realizado por categoria" },
-      saude: { btn: "", titulo: "", sub: "" }
+      saude: { btn: "", titulo: "", sub: "" },
+      vagas: { btn: "", titulo: "", sub: "" }
     };
 
-    // Cálculo exato do IVA incluído a 23% (Total / 1.23 = Base; IVA = Total - Base)
     function calcularIva23(valorTotalComIva) {
       const total = Math.abs(valorTotalComIva || 0);
       const baseSemIva = total / 1.23;
@@ -349,7 +350,7 @@
     }
 
     function aplicarPermissoes(role) {
-      ["tab-folha", "tab-orcamentos", "tab-saude"].forEach(id => {
+      ["tab-folha", "tab-orcamentos", "tab-saude", "tab-vagas"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = role === "staff" ? "none" : "inline-block";
       });
@@ -388,7 +389,7 @@
 
       if (intervaloSync) clearInterval(intervaloSync);
       intervaloSync = setInterval(() => {
-        if (!document.getElementById("modalNovo").classList.contains("open")) {
+        if (!document.getElementById("modalNovo").classList.contains("open") && abaAtual !== "vagas") {
           carregarDados(true);
         }
       }, 20000);
@@ -475,7 +476,6 @@
       mostrarLogin();
     }
 
-    // --- LEITURA DE FATURAS / FT E PDF NO E-MAIL ---
     function verificarCiclo10DiasEmail() {
       const ultimaVerif = parseInt(localStorage.getItem("ultimo_scan_email_ts") || "0", 10);
       const dezDiasMs = 10 * 24 * 60 * 60 * 1000;
@@ -600,7 +600,6 @@
       }
     }
 
-    // --- FILTROS E NAVEGAÇÃO ---
     function correspondeAoPeriodo(iso, periodo) {
       if (periodo === "todos" || !iso) return true;
       const d = new Date(iso);
@@ -627,7 +626,157 @@
 
       document.getElementById("filtroTexto").value = "";
       document.getElementById("filtroCategoriaSelect").value = "";
+
+      if (novaAba === "vagas") {
+        carregarGestorVagasSite();
+        return;
+      }
+
       carregarDados();
+    }
+
+    /* =========================================================================
+       GESTÃO DE VAGAS DO SITE PÚBLICO (DENTRO DA ÁREA RESTRITA)
+       ========================================================================= */
+    async function carregarGestorVagasSite() {
+      document.getElementById("subTabsMovimentos").style.display = "none";
+      document.getElementById("subTabsFolha").style.display = "none";
+      document.getElementById("subTabsSaude").style.display = "none";
+      document.getElementById("resumoExecutivo").style.display = "none";
+      document.getElementById("painelGraficos").style.display = "none";
+      document.getElementById("barraFiltros").style.display = "none";
+      document.getElementById("secaoLiquidados").style.display = "none";
+      document.getElementById("btnExport").style.display = "none";
+
+      const lista = document.getElementById("lista");
+      lista.innerHTML = `
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">📢 Publicar Nova Vaga no Site (imperiotrivial.com)</span>
+            <span class="badge">Sincronizado com Notion</span>
+          </div>
+          <form onsubmit="publicarVagaNoSite(event)">
+            <div class="field">
+              <label>Título da Vaga *</label>
+              <input type="text" id="vaga_titulo" placeholder="Ex: Técnico de Telecomunicações / Fibra Ótica FTTH" required>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+              <div class="field">
+                <label>Setor / Área</label>
+                <input type="text" id="vaga_setor" value="Operadoras de telecomunicações">
+              </div>
+              <div class="field">
+                <label>Tipo de Contrato</label>
+                <input type="text" id="vaga_tipo" value="Tempo integral · Presencial">
+              </div>
+            </div>
+            <div class="field">
+              <label>Zona de Atuação</label>
+              <input type="text" id="vaga_local" placeholder="Ex: Grande Porto / Braga / Vila Nova de Famalicão">
+            </div>
+            <div class="field">
+              <label>Descrição da Função</label>
+              <textarea id="vaga_desc" rows="3" placeholder="Descreva as atividades principais da vaga..."></textarea>
+            </div>
+            <div class="field">
+              <label>Requisitos (um por linha)</label>
+              <textarea id="vaga_req" rows="3" placeholder="Carta de Condução (Categoria B)&#10;Experiência em instalação de fibra ótica FTTH"></textarea>
+            </div>
+            <div class="field">
+              <label>O que oferecemos (um por linha)</label>
+              <textarea id="vaga_benef" rows="3" placeholder="Contrato de trabalho estável&#10;Viatura da empresa + Prémios de produtividade"></textarea>
+            </div>
+            <button type="submit" class="btn-save" id="btnPublicarVaga">Publicar Vaga no Site</button>
+          </form>
+        </div>
+        <div class="section-label">Vagas Registadas no Notion</div>
+        <div id="listaVagasAdmin">A carregar vagas...</div>
+      `;
+
+      try {
+        const res = await fetch("/api/vagas");
+        const data = await res.json();
+        const boxVagas = document.getElementById("listaVagasAdmin");
+
+        if (!res.ok) {
+          boxVagas.innerHTML = `<div class="erro">${data.error || "Configure a variável NOTION_VAGAS_ID na Vercel para ativar as vagas."}</div>`;
+          return;
+        }
+
+        if (!data.vagas || data.vagas.length === 0) {
+          boxVagas.innerHTML = "<p>Ainda não existem vagas criadas na tabela do Notion.</p>";
+          return;
+        }
+
+        boxVagas.innerHTML = data.vagas.map(v => `
+          <div class="card">
+            <div class="card-top">
+              <span class="card-title">${v.titulo}</span>
+              <span class="badge ${v.ativa ? "paid" : "pending"}">${v.ativa ? "🟢 Visível no Site" : "⏸️ Pausada / Oculta"}</span>
+            </div>
+            <div class="grid">
+              <div><span class="prop-label">Setor</span><span class="prop-val">${v.setor}</span></div>
+              <div><span class="prop-label">Regime</span><span class="prop-val">${v.tipo}</span></div>
+              <div><span class="prop-label">Local</span><span class="prop-val">${v.local}</span></div>
+            </div>
+            <div class="card-actions">
+              <button class="btn-mini ${v.ativa ? "" : "pay"}" onclick="alternarEstadoVaga('${v.id}', ${!v.ativa})">
+                ${v.ativa ? "⏸️ Pausar Vaga no Site" : "▶️ Ativar Vaga no Site"}
+              </button>
+            </div>
+          </div>
+        `).join("");
+      } catch (e) {
+        document.getElementById("listaVagasAdmin").innerHTML = `<div class="erro">Erro de ligação ao carregar vagas.</div>`;
+      }
+    }
+
+    async function publicarVagaNoSite(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnPublicarVaga");
+      btn.disabled = true;
+      btn.textContent = "A publicar no Notion...";
+
+      try {
+        const res = await fetch("/api/vagas", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            titulo: document.getElementById("vaga_titulo").value.trim(),
+            setor: document.getElementById("vaga_setor").value.trim(),
+            tipo: document.getElementById("vaga_tipo").value.trim(),
+            local: document.getElementById("vaga_local").value.trim(),
+            descricao: document.getElementById("vaga_desc").value.trim(),
+            requisitos: document.getElementById("vaga_req").value.trim(),
+            beneficios: document.getElementById("vaga_benef").value.trim()
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          alert("✅ Vaga publicada! Já está visível no site público imperiotrivial.com.");
+          carregarGestorVagasSite();
+        } else {
+          alert(data.error || "Erro ao publicar vaga.");
+        }
+      } catch (err) {
+        alert("Erro de rede ao publicar vaga.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publicar Vaga no Site";
+      }
+    }
+
+    async function alternarEstadoVaga(id, novoEstado) {
+      try {
+        const res = await fetch("/api/vagas", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, ativa: novoEstado })
+        });
+        if (res.ok) carregarGestorVagasSite();
+      } catch (e) {
+        alert("Erro ao atualizar estado da vaga.");
+      }
     }
 
     function mudarPeriodoMov(periodo, btn) {
@@ -664,7 +813,6 @@
       document.getElementById("setaGaveta").textContent = gavetaAberta ? "▲ Fechar" : "▼ Abrir";
     }
 
-    // --- DETALHES ---
     function abrirDetalhesCategoria(categoria) {
       const itensCat = itensBrutos.filter(i => i.categoria === categoria);
       const total = itensCat.reduce((acc, i) => acc + Math.abs(i.valorNumerico || 0), 0);
@@ -704,7 +852,6 @@
       document.getElementById("modalDetalhes").classList.add("open");
     }
 
-    // --- CRUD DINÂMICO ---
     async function abrirFormulario(itemExistente = null, isDuplicate = false) {
       const modal = document.getElementById("modalNovo");
       const container = document.getElementById("camposDinamicos");
@@ -886,7 +1033,6 @@
       }
     }
 
-    // --- FILTRAGEM E SEPARAÇÃO ---
     function popularCategorias(items) {
       const sel = document.getElementById("filtroCategoriaSelect");
       const atual = sel.value;
@@ -909,7 +1055,6 @@
         return true;
       });
 
-      // FOLHA SALARIAL
       if (abaAtual === "folha") {
         document.getElementById("secaoLiquidados").style.display = "none";
 
@@ -933,7 +1078,6 @@
         return;
       }
 
-      // MOVIMENTOS FINANCEIROS
       if (abaAtual === "movimentos") {
         const noPeriodo = base.filter(i => correspondeAoPeriodo(i.dataIso, periodoMovAtual));
         const filtradosFluxo = noPeriodo.filter(i => fluxoMovAtual === "todos" || i.tipoFluxo === fluxoMovAtual);
@@ -958,7 +1102,6 @@
         return;
       }
 
-      // ORÇAMENTOS
       document.getElementById("secaoLiquidados").style.display = "none";
       itensVisiveisExport = base;
       atualizarResumoEGraficos(base, false);
@@ -973,7 +1116,6 @@
         ? `<span class="badge ${item.tipoFluxo === "entrada" ? "in-flow" : "out-flow"}">${item.tipoFluxo === "entrada" ? "↑ Entrada" : "↓ Saída"}</span>`
         : "";
 
-      // Mostra etiqueta do IVA 23% incluído em cada fatura de entrada
       let ivaBadge = "";
       if (!isColaborador && item.tipoFluxo === "entrada" && item.valorNumerico > 0) {
         const calc = calcularIva23(item.valorNumerico);
@@ -1142,7 +1284,6 @@
       });
     }
 
-    // --- SAÚDE FINANCEIRA (COM IVA 23% SEPARADO E TODOS OS SALÁRIOS INCLUÍDOS) ---
     function renderizarSaudeFinanceira(data) {
       dadosSaudeCache = data;
 
@@ -1265,6 +1406,7 @@
     }
 
     async function carregarDados(silencioso = false) {
+      if (abaAtual === "vagas") return;
       const lista = document.getElementById("lista");
       if (!silencioso) lista.innerHTML = "Carregando...";
 
